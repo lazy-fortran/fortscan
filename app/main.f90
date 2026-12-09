@@ -2,6 +2,7 @@ program fortscan
     !! Multi-page document scanning and PDF assembly.
     use scan_cli, only: arg_list_t, common_opts_t, cli_args, init_opts, usage, pack_cmd, report
     use scan_commands, only: scan_cmd, caps_cmd, discover_cmd
+    use scan_splice, only: splice_cmd
     implicit none
     type(arg_list_t) :: args
     type(common_opts_t) :: o
@@ -21,6 +22,8 @@ program fortscan
         code = caps_cmd(args, o)
     case ('discover')
         code = discover_cmd(args, o)
+    case ('splice')
+        code = splice_cmd(args, o)
     case ('-h', '--help', 'help')
         call usage()
         code = 0
