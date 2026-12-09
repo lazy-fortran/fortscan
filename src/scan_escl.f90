@@ -351,7 +351,10 @@ contains
                 exit
             end if
         end do
-        if (size(pages) == 0 .and. len(error) == 0) error = 'the scanner delivered no page'
+        if (size(pages) == 0 .and. len(error) == 0) then
+            error = 'the scanner delivered no page'
+            if (r%code == 410) error = 'the scanner cancelled the job; check its display'
+        end if
         ! Done with the job; scanners that keep finished jobs may refuse this.
         call http_call('DELETE', job_url, r, timeout_ms=5000)
     end subroutine escl_scan
