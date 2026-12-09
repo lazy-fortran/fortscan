@@ -2,8 +2,8 @@ module scan_cli
     !! Command-line arguments, the page options shared by the commands, and
     !! the pack command.
     use iso_fortran_env, only: int8, error_unit
-    use scan_process, only: paper_t, edit_t, paper_named, MODE_COLOR, MODE_GRAY, MODE_BW, &
-        MODE_LOSSLESS
+    use scan_process, only: paper_t, edit_t, paper_named, fit_dpi, MODE_COLOR, MODE_GRAY, &
+        MODE_BW, MODE_LOSSLESS
     use scan_document, only: document_t, doc_add, doc_duplex, doc_export
     use scan_image, only: load_page
     implicit none
@@ -64,7 +64,7 @@ contains
         print '(a)', 'page options:'
         print '(a)', '  --paper a4|a5|a3|letter|legal|WxH   paper size, mm for WxH (default a4)'
         print '(a)', '  --dpi N            output resolution (default 300)'
-        print '(a)', '  --src-dpi N        input resolution when the file has none (default 300)'
+        print '(a)', '  --src-dpi N        input resolution (default: stored, else fit the paper)'
         print '(a)', '  --mode color|gray|bw|lossless       page encoding (default color)'
         print '(a)', '  --quality Q        JPEG quality 1-100 (default 85)'
         print '(a)', '  --black B --white W  manual black and white points (turns auto off)'
@@ -273,7 +273,8 @@ contains
                 write(error_unit, '(2a)') 'fortscan pack: cannot read image ', files%a(k)%s
                 return
             end if
-            if (dpi <= 0.0 .or. o%src_dpi > 0.0) dpi = merge(o%src_dpi, 300.0, o%src_dpi > 0.0)
+            if (o%src_dpi > 0.0) dpi = o%src_dpi
+            if (dpi <= 0.0) dpi = fit_dpi(size(rgb, 2), size(rgb, 3), o%paper)
             call doc_add(doc, rgb, dpi, files%a(k)%s)
         end do
         code = finish_document(doc, o, 'pack')

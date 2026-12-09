@@ -5,7 +5,7 @@ module scan_splice
     use iso_fortran_env, only: int8
     use scan_cli, only: arg_list_t, common_opts_t, parse_common, report, temp_dir
     use scan_image, only: load_page
-    use scan_process, only: paper_t, render_info_t, render_page
+    use scan_process, only: paper_t, render_info_t, render_page, fit_dpi
     use scan_pdf, only: pdf_image_t, pdf_word_t, pdf_encode_image, pdf_image_dict, &
         pdf_page_content, pdf_font_dict
     use scan_ocr, only: ocr_page
@@ -208,12 +208,13 @@ contains
             error = 'cannot read image ' // path
             return
         end if
-        if (dpi <= 0.0 .or. o%src_dpi > 0.0) dpi = merge(o%src_dpi, 300.0, o%src_dpi > 0.0)
         w = box(3) - box(1)
         h = box(4) - box(2)
         paper%name = 'page'
         paper%width_mm = w / 72.0 * 25.4
         paper%height_mm = h / 72.0 * 25.4
+        if (o%src_dpi > 0.0) dpi = o%src_dpi
+        if (dpi <= 0.0) dpi = fit_dpi(size(rgb, 2), size(rgb, 3), paper)
         call render_page(rgb, dpi, o%edit, paper, o%dpi, page, info)
         img = pdf_encode_image(page, o%edit%mode, o%edit%quality)
         image = pdf_update_new(up)
