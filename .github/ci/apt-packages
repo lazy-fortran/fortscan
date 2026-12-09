@@ -1,0 +1,4 @@
+# Independent PDF checks in the tests
+qpdf
+poppler-utils
+ghostscript
