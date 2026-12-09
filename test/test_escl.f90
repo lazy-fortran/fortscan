@@ -179,6 +179,11 @@ contains
                     call reply(cfd, '201 Created', 'text/plain', &
                         'Location: /eSCL/ScanJobs/platen' // CRLF, '')
                 end if
+            else if (index(line, 'POST /gone/eSCL/ScanJobs ') == 1) then
+                call reply(cfd, '201 Created', 'text/plain', &
+                    'Location: /gone/eSCL/ScanJobs/x' // CRLF, '')
+            else if (index(line, 'GET /gone/eSCL/ScanJobs/x/NextDocument ') == 1) then
+                call reply(cfd, '410 Gone', 'text/plain', '', '')
             else if (index(line, '/NextDocument ') > 0) then
                 warm = warm + 1
                 if (warm == 1) then
@@ -323,6 +328,10 @@ program test_escl
     call check(index(error, '503') > 0, 'busy without retries is an error')
     call escl_scan('http://127.0.0.1:' // trim(ptext) // '/bad/eSCL', job, pages, error, 20, 5)
     call check(index(error, '409') > 0 .and. size(pages) == 0, 'a refused job reports 409')
+
+    call escl_scan('http://127.0.0.1:' // trim(ptext) // '/gone/eSCL', job, pages, error, 20, 5)
+    call check(index(error, 'cancelled') > 0 .and. size(pages) == 0, &
+        'a job cancelled at the device says so: ' // error)
 
     call read_file(log, bytes, ok)
     info = bytes_text(bytes)
