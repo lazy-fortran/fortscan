@@ -20,7 +20,7 @@ cpp.suffixes = ["f90"]
 
 [dependencies]
 openmp = "*"
-fortui = { git = "https://github.com/lazy-fortran/fortui.git", rev = "bf61b2a650cfe4102e8d34b39ce74ac948cad862" }
+fortui = { git = "https://github.com/lazy-fortran/fortui.git", rev = "696140779cfce5be47b6686163b612990ba20a7c" }
 fortimg = { git = "https://github.com/lazy-fortran/fortimg.git", rev = "a2bdd7101c8406f463d8ef31ca7ffe14009a824c" }
 fortpix = { git = "https://github.com/lazy-fortran/fortpix.git", rev = "10bad9d2296020a680a40f516bd1d750801e7c7e" }
 fortzip = { git = "https://github.com/lazy-fortran/fortzip.git", rev = "396c0b7f6e8b42ddd3c81249a35b9931f462539a" }
