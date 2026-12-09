@@ -3,6 +3,7 @@ program fortscan
     use scan_cli, only: arg_list_t, common_opts_t, cli_args, init_opts, usage, pack_cmd, report
     use scan_commands, only: scan_cmd, caps_cmd, discover_cmd
     use scan_splice, only: splice_cmd
+    use scan_gui_cmd, only: gui_cmd
     implicit none
     type(arg_list_t) :: args
     type(common_opts_t) :: o
@@ -24,6 +25,8 @@ program fortscan
         code = discover_cmd(args, o)
     case ('splice')
         code = splice_cmd(args, o)
+    case ('gui')
+        code = gui_cmd(args, o)
     case ('-h', '--help', 'help')
         call usage()
         code = 0

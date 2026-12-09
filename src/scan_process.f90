@@ -10,7 +10,7 @@ module scan_process
     implicit none
     private
     public :: paper_t, edit_t, render_info_t, paper_named, paper_pixels, paper_points
-    public :: render_page, interleave_duplex
+    public :: render_page, interleave_duplex, fit_dpi
     public :: MODE_COLOR, MODE_GRAY, MODE_BW, MODE_LOSSLESS
 
     integer, parameter :: MODE_COLOR = PDF_COLOR, MODE_GRAY = PDF_GRAY, MODE_BW = PDF_BW, &
@@ -97,6 +97,14 @@ contains
         w = p%width_mm / 25.4 * 72.0
         h = p%height_mm / 25.4 * 72.0
     end subroutine paper_points
+
+    pure real function fit_dpi(w, h, p)
+        !! Resolution at which a w x h pixel image without stored resolution
+        !! just fits the paper.
+        integer, intent(in) :: w, h
+        type(paper_t), intent(in) :: p
+        fit_dpi = max(real(w) / (p%width_mm / 25.4), real(h) / (p%height_mm / 25.4))
+    end function fit_dpi
 
     subroutine render_page(raw, src_dpi, e, paper, dpi, out, info)
         !! The finished page at dpi with exactly the paper's pixel size. B&W

@@ -68,6 +68,12 @@ defaults apply to all pages and can be overridden per page.
 
 Each stage is complete only when its independent verification gate passes.
 
+Status: the gates of stages 1-4 pass as `test_pack`, `test_escl`, `test_gui`
+and `test_splice`. Splicing uses the pure-Fortran incremental updater
+directly. Open: a live page capture from the Canon TS8700. Capabilities and
+discovery work against it, but the device aborts jobs with
+`JobCanceledAtDevice`.
+
 ### Stage 1 — Headless core, `fortpix` document filters and PDF writer
 
 - Add document-processing procedures to `fortpix` (background normalisation,
