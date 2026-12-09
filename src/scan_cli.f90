@@ -9,7 +9,7 @@ module scan_cli
     implicit none
     private
     public :: arg_list_t, cli_args, parse_common, init_opts, today_stamp, temp_dir, usage, &
-        pack_cmd, report
+        pack_cmd, report, finish_document, new_document
 
     type :: arg_t
         character(:), allocatable :: s
@@ -74,6 +74,14 @@ contains
         print '(a)', '  --duplex           interleave a manual duplex stack (fronts, then backs)'
         print '(a)', '  --ocr LANG         invisible text layer via tesseract (eng, eng+deu)'
         print '(a)', '  --title TEXT -v'
+        print '(a)', ''
+        print '(a)', 'scan options:'
+        print '(a)', '  --scanner URI      eSCL scanner (host, host:port or http(s)://host/eSCL)'
+        print '(a)', '  --sane DEVICE      SANE device through scanimage instead ("" for default)'
+        print '(a)', '  --source platen|adf|duplex  input (default platen)'
+        print '(a)', '  --resolution N     scan resolution (default: --dpi)'
+        print '(a)', '  --pages N          platen pages, with Enter pressed between them'
+        print '(a)', '  --save-raw DIR     keep the scanner images'
     end subroutine usage
 
     subroutine parse_common(args, k, o, used, error)
@@ -258,9 +266,7 @@ contains
             write(error_unit, '(a)') 'fortscan pack: give images and -o OUT.pdf'
             return
         end if
-        doc%paper = o%paper
-        doc%dpi = o%dpi
-        doc%defaults = o%edit
+        call new_document(doc, o)
         do k = 1, files%n
             call load_page(files%a(k)%s, rgb, dpi, ok)
             if (.not. ok) then
@@ -270,14 +276,32 @@ contains
             if (dpi <= 0.0 .or. o%src_dpi > 0.0) dpi = merge(o%src_dpi, 300.0, o%src_dpi > 0.0)
             call doc_add(doc, rgb, dpi, files%a(k)%s)
         end do
+        code = finish_document(doc, o, 'pack')
+    end function pack_cmd
+
+    subroutine new_document(doc, o)
+        type(document_t), intent(out) :: doc
+        type(common_opts_t), intent(in) :: o
+        doc%paper = o%paper
+        doc%dpi = o%dpi
+        doc%defaults = o%edit
+    end subroutine new_document
+
+    integer function finish_document(doc, o, command) result(code)
+        !! Duplex order if asked, then the PDF.
+        type(document_t), intent(inout) :: doc
+        type(common_opts_t), intent(in) :: o
+        character(*), intent(in) :: command
+        character(:), allocatable :: error
+        code = 1
         if (o%duplex) call doc_duplex(doc)
         call doc_export(doc, o%output, o%title, today_stamp(), o%ocr, temp_dir(), error, &
             o%verbose)
         if (len(error) > 0) then
-            write(error_unit, '(2a)') 'fortscan pack: ', error
+            call report(command, error)
             return
         end if
         if (o%verbose) print '(a, i0, 2a)', 'wrote ', doc%n, ' pages to ', o%output
         code = 0
-    end function pack_cmd
+    end function finish_document
 end module scan_cli
