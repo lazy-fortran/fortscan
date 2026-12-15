@@ -24,8 +24,10 @@ with zero C imaging, PDF or scanner libraries at build time.
 | `fortpix` | Reusable document-image filters: illumination normalisation, chroma-preserving black/white point calibration, auto-deskew, quad/perspective dewarp, bleed-through suppression, adaptive B&W |
 | `fortimg` | JPEG and PNG decode/encode (existing) |
 | `fortzip` | Flate/zlib compression for PDF streams (existing) |
-| `fortui` | Vulkan/CPU window, controls, preview canvas, file chooser and POSIX HTTP/socket transport (existing) |
-| `fortscan` | Multi-page document model, eSCL scanner client, PDF writer/splicer, CLI and GUI |
+| `fortui` | Vulkan/CPU window, controls, preview canvas, file chooser (existing), application shell (FortUI U4) |
+| `fortweb` | HTTP client and mDNS discovery, moved there from fortui and fortscan |
+| `fortpdf` | PDF writing and splicing, moved there from fortscan and shared with fortplot, tx and fortoffice |
+| `fortscan` | Multi-page document model, eSCL scanner client, CLI and GUI |
 
 Generic raster filters land in `fortpix` so both `fortphoto` and `fortscan`
 benefit. `fortphoto` stays focused on single-photo editing and printing.
