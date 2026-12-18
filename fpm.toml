@@ -20,10 +20,10 @@ cpp.suffixes = ["f90"]
 
 [dependencies]
 openmp = "*"
-fortui = { git = "https://github.com/lazy-fortran/fortui.git", rev = "696140779cfce5be47b6686163b612990ba20a7c" }
-fortimg = { git = "https://github.com/lazy-fortran/fortimg.git", rev = "a2bdd7101c8406f463d8ef31ca7ffe14009a824c" }
+fortui = { git = "https://github.com/lazy-fortran/fortui.git", rev = "beef315a0276239e5ee17c79272d63fc8c6980fa" }
+fortimg = { git = "https://github.com/lazy-fortran/fortimg.git", rev = "1051e4db01d67e20da66a5a037c84ab2b36b3396" }
 fortpix = { git = "https://github.com/lazy-fortran/fortpix.git", rev = "10bad9d2296020a680a40f516bd1d750801e7c7e" }
-fortzip = { git = "https://github.com/lazy-fortran/fortzip.git", rev = "396c0b7f6e8b42ddd3c81249a35b9931f462539a" }
+fortzip = { git = "https://github.com/lazy-fortran/fortzip.git", rev = "e1d8effa5f4eb5acdd9d69e78cf1f3a03f392548" }
 
 [features]
 platform.macos.preprocess.cpp.macros = ["__APPLE__"]
