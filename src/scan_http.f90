@@ -3,7 +3,8 @@ module scan_http
     !! http, and the external `curl` for https (fortui has no TLS) or when
     !! FORTSCAN_HTTP=curl asks for it.
     use iso_fortran_env, only: int8
-    use iso_c_binding, only: c_int
+    use fortstd_status, only: status_t
+    use fortstd_system, only: file_remove, folder_temporary, system_process_id
     use fortui_http_client, only: http_request, http_response_t
     use scan_bytes, only: read_file, write_file, text_bytes, bytes_text
     implicit none
@@ -60,9 +61,9 @@ contains
         response%location = ''
         response%content_type = ''
         response%error = ''
-        if (.not. allocated(scratch)) scratch = '/tmp'
+        if (.not. allocated(scratch)) call folder_temporary(scratch)
         serial = serial + 1
-        write(tag, '(i0, a, i0)') serial, '-', getpid_safe()
+        write(tag, '(i0, a, i0)') serial, '-', system_process_id()
         base = scratch // '/fortscan-http-' // trim(tag)
         write(tag, '(i0)') max(1, ms / 1000)
         cmd = 'curl -s -k -X ' // method // ' --max-time ' // trim(tag) // ' -D "' // base // &
@@ -110,19 +111,12 @@ contains
         call cleanup()
     contains
         subroutine cleanup()
-            call execute_command_line('rm -f "' // base // '.head" "' // base // '.body" "' // &
-                base // '.req"')
+            type(status_t) :: status
+            call file_remove(base // '.head', status)
+            call file_remove(base // '.body', status)
+            call file_remove(base // '.req', status)
         end subroutine cleanup
     end subroutine curl_call
-
-    integer function getpid_safe()
-        interface
-            integer(c_int) function c_getpid() bind(C, name='getpid')
-                import :: c_int
-            end function c_getpid
-        end interface
-        getpid_safe = int(c_getpid())
-    end function getpid_safe
 
     function lower(s) result(t)
         character(*), intent(in) :: s

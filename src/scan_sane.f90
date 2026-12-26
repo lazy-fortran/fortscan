@@ -1,6 +1,9 @@
 module scan_sane
     !! USB and other SANE-only scanners through the external `scanimage`
     !! command: one platen page, or every page of a feeder with --batch.
+    use fortstd_status, only: status_t
+    use fortstd_string, only: string_list_t, ends_with, starts_with
+    use fortstd_system, only: file_remove, folder_list
     implicit none
     private
     public :: sane_scan
@@ -21,12 +24,20 @@ contains
         character(len=512) :: name
         integer :: code, k, u, ios
         logical :: batch, there
+        type(string_list_t) :: names
+        type(status_t) :: status
+        integer, allocatable :: kinds(:)
         error = ''
         allocate(character(len=512) :: files(0))
         write(res, '(i0)') resolution
         batch = index(source, 'ADF') > 0 .or. index(source, 'Feeder') > 0 .or. &
             index(source, 'Duplex') > 0
-        call execute_command_line('rm -f "' // workdir // '"/sane-*.png')
+        call folder_list(workdir, names, kinds, status)
+        do k = 1, names%n
+            if (.not. starts_with(names%items(k)%s, 'sane-') .or. &
+                .not. ends_with(names%items(k)%s, '.png')) cycle
+            call file_remove(workdir // '/' // names%items(k)%s, status)
+        end do
         cmd = 'scanimage --format=png --resolution ' // trim(res) // ' --mode ' // &
             trim(merge('Gray ', 'Color', gray))
         if (len(device) > 0) cmd = cmd // ' -d "' // device // '"'

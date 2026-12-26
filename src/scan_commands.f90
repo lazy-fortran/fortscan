@@ -1,6 +1,8 @@
 module scan_commands
     !! The scan, caps and discover commands.
     use iso_fortran_env, only: int8, input_unit
+    use fortstd_status, only: status_t
+    use fortstd_system, only: folder_create
     use scan_cli, only: arg_list_t, common_opts_t, parse_common, report, temp_dir, &
         finish_document, new_document
     use scan_document, only: document_t, doc_add
@@ -231,7 +233,8 @@ contains
         type(escl_page_t), intent(in) :: page
         character(len=512) :: name
         logical :: ok
-        call execute_command_line('mkdir -p "' // dir // '"')
+        type(status_t) :: status
+        call folder_create(dir, status, parents=.true.)
         if (index(page%content_type, 'png') > 0) then
             write(name, '(a, i4.4, a)') dir // '/page-', k, '.png'
         else
