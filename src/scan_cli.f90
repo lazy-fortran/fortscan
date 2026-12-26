@@ -2,6 +2,7 @@ module scan_cli
     !! Command-line arguments, the page options shared by the commands, and
     !! the pack command.
     use iso_fortran_env, only: int8, error_unit
+    use fortstd_system, only: folder_temporary
     use scan_process, only: paper_t, edit_t, paper_named, fit_dpi, MODE_COLOR, MODE_GRAY, &
         MODE_BW, MODE_LOSSLESS
     use scan_document, only: document_t, doc_add, doc_duplex, doc_export
@@ -222,14 +223,7 @@ contains
 
     function temp_dir() result(d)
         character(:), allocatable :: d
-        integer :: l
-        call get_environment_variable('TMPDIR', length=l)
-        if (l > 0) then
-            allocate(character(len=l) :: d)
-            call get_environment_variable('TMPDIR', d)
-        else
-            d = '/tmp'
-        end if
+        call folder_temporary(d)
     end function temp_dir
 
     integer function pack_cmd(args, o) result(code)

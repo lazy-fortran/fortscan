@@ -2,7 +2,8 @@ module scan_escl
     !! eSCL (AirScan) scanner client: capabilities, scan settings, and a
     !! scan job that collects its pages from NextDocument, retrying while
     !! the scanner is busy or warming up.
-    use iso_c_binding, only: c_int
+    use iso_fortran_env, only: int64
+    use fortstd_system, only: time_sleep
     use scan_http, only: http_response_t, http_call
     implicit none
     private
@@ -39,13 +40,6 @@ module scan_escl
     type :: escl_page_t
         character(:), allocatable :: bytes, content_type
     end type escl_page_t
-
-    interface
-        integer(c_int) function c_usleep(us) bind(C, name='usleep')
-            import :: c_int
-            integer(c_int), value :: us
-        end function c_usleep
-    end interface
 
 contains
 
@@ -296,7 +290,7 @@ contains
         logical, intent(in), optional :: verbose
         type(http_response_t) :: r
         character(:), allocatable :: job_url
-        integer :: tries, rc
+        integer :: tries
         logical :: talk
         talk = .false.
         if (present(verbose)) talk = verbose
@@ -317,7 +311,7 @@ contains
             end if
             tries = tries + 1
             if (talk) print '(a)', 'scanner busy, waiting'
-            rc = c_usleep(int(retry_ms, c_int) * 1000_c_int)
+            call time_sleep(retry_ms * 1000000_int64)
         end do
         if (len(r%location) == 0) then
             error = 'the scanner created a job without a Location'
@@ -345,7 +339,7 @@ contains
                 exit
             else if (r%code == 503 .and. tries < max_retries) then
                 tries = tries + 1
-                rc = c_usleep(int(retry_ms, c_int) * 1000_c_int)
+                call time_sleep(retry_ms * 1000000_int64)
             else
                 error = 'NextDocument answered HTTP ' // itoa(r%code)
                 exit
